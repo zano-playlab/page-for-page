@@ -50,7 +50,8 @@ class Lending(unittest.TestCase):
 
     def lend(self, target=None, **more):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        # These tests use loopback. Discovering the runner's LAN can block on DNS.
+        with contextlib.redirect_stdout(out), mock.patch.object(lending, "addresses", return_value=[]):
             lending.lend(target or self.folder, address="127.0.0.1", window=False, **more)
         url = re.search(r"http://\S+/", out.getvalue()).group()
         self.urls.append(url)
@@ -96,9 +97,12 @@ class Lending(unittest.TestCase):
         self.assertIn("ended already", out.getvalue())
 
     def test_ends_by_itself(self):
-        url, _ = self.lend(hours=1.5 / 3600)
+        # The loan clock starts before the child interpreter starts. Allow for a cold macOS runner.
+        seconds = 60 if sys.platform == "darwin" and os.environ.get("GITHUB_ACTIONS") else 1.5
+        deadline = time.monotonic() + seconds
+        url, _ = self.lend(hours=seconds / 3600)
         self.assertEqual(ask(url)[0], 200)
-        time.sleep(2.5)
+        time.sleep(max(0, deadline + 1 - time.monotonic()))
         self.assertIsNone(lending.ask(url, "HEAD"))
 
     def test_refusals(self):
