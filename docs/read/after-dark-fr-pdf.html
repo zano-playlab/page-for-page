@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>After Dark</title>
+<style>
+:root {
+  --desk: #dde2e8; --paper: #fdfdfc; --ink: #1d2126; --mute: #6d7682; --head: #24408c; --line: #cdd4dc; --bar: #f3f5f8;
+  --sel: #b3d1ff; --faint: #e6effd; --under: #7ea6e6; color-scheme: light; --fs: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #101317; --paper: #1a1e24; --ink: #dfe3e8; --mute: #8b95a1; --head: #9db8ff; --line: #2d343d; --bar: #161a1f;
+    --sel: #31588f; --faint: #26374f; --under: #6f9be0; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box }
+html { scroll-padding-top: 64px }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 14px/1.6 "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; -webkit-text-size-adjust: 100% }
+
+/* the bar at the top */
+header { position: sticky; top: 0; z-index: 9; height: 48px; display: flex; align-items: center; gap: 4px; padding: 0 14px; background: var(--bar); border-bottom: 1px solid var(--line); user-select: none; -webkit-user-select: none }
+header > * { flex: none }
+header b { flex: 0 1 auto; min-width: 0; margin: 0 auto 0 4px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+button, select { font: inherit; color: inherit; height: 34px; border: 0; border-radius: 8px; background: none; cursor: pointer }
+button { padding: 0 12px }
+.size { width: 36px; padding: 0; font-size: 19px }
+select { max-width: min(16em, 34vw); padding: 0 4px; text-overflow: ellipsis }
+button:hover, select:hover { background: color-mix(in srgb, var(--head) 13%, transparent) }
+button:disabled { opacity: .35; cursor: default; background: none }
+:focus-visible { outline: 2px solid var(--head); outline-offset: -2px }
+[hidden] { display: none !important }
+#still { margin: 0; padding: 12px 20px; text-align: center; background: var(--faint) }            /* only where scripts do not run */
+
+/* running text: every paragraph is a row, the original on the left, the translation on the right */
+main { max-width: 1420px; margin: 0 auto; padding: 18px 14px 90px; touch-action: manipulation }
+.row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2px }
+.row > * { margin: 0; min-width: 0; padding: 0 clamp(18px, 4.2vw, 70px) .95em; background: var(--paper); box-shadow: 0 1px var(--paper); font-size: calc(var(--fs) * var(--k, 1)); line-height: 1.62; white-space: pre-line; overflow-wrap: break-word; cursor: text;
+  font-family: "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif }
+.row > :lang(ja) { font-family: "Hiragino Mincho ProN", "YuMincho", "Yu Mincho", "Noto Serif JP", serif; font-size: calc(var(--fs) * var(--k, 1) * .95); line-height: 1.92; line-break: strict }
+.row > :lang(zh) { font-family: "Songti SC", "Noto Serif SC", SimSun, serif; font-size: calc(var(--fs) * var(--k, 1) * .95); line-height: 1.86 }
+.row > :lang(ko) { font-family: "AppleMyungjo", "Noto Serif KR", Batang, serif; line-height: 1.8 }
+.row:first-child > * { padding-top: 44px }
+.row:first-child > :first-child { border-radius: 10px 0 0 0 } .row:first-child > :last-child { border-radius: 0 10px 0 0 }
+.row:last-child > * { padding-bottom: 60px }
+.row:last-child > :first-child { border-radius: 0 0 0 10px } .row:last-child > :last-child { border-radius: 0 0 10px 0 }
+.row:is(.h1, .h2, .h3) > * { color: var(--head); font-weight: 600; line-height: 1.42; text-wrap: balance; word-break: auto-phrase }
+.h1 { --k: 1.75 } .h2 { --k: 1.34 } .h3 { --k: 1.12 }
+.h1 > * { padding-top: .6em } .h2 > * { padding-top: 1.2em } .h3 > * { padding-top: .7em }
+.li:not(.own) > * { display: list-item; list-style: disc inside }
+.quote > * { border-inline-start: 3px solid var(--line) }
+.cap, .fn { --k: .86 }
+.cap > *, .fn > * { color: color-mix(in srgb, var(--ink) 82%, var(--paper)) }
+.pre > * { font: calc(var(--fs) * .8)/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap }
+.row img { display: block; max-width: 100%; height: auto; margin: .4em auto; border-radius: 4px; background: #fff }
+.row hr { border: 0; border-top: 1px solid var(--line); width: 34%; margin: 1em auto }
+.row sup, .row sub { font-size: .7em; line-height: 0 } .row code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88em }
+.row > :is(:lang(ja), :lang(zh), :lang(ko)) i { font-style: normal; font-weight: 600 }          /* these scripts have no italics */
+.todo { color: var(--mute); font: 13px/1.6 system-ui, sans-serif !important }
+
+/* what is chosen, on both sides alike */
+main ::selection { background: transparent }
+.row > * { position: relative; isolation: isolate }
+.lit { position: absolute; z-index: -1; background: var(--sel); pointer-events: none }
+.lit.faint { background: var(--faint); border-bottom: 2px solid var(--under) }
+#answer { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.from-0 [data-side="1"], .from-1 [data-side="0"] { user-select: none; -webkit-user-select: none }
+
+/* off-screen counterpart peek and first-time hint */
+#peek, #tip { position: fixed; left: 50%; translate: -50% 0; z-index: 8; width: max-content; max-width: min(640px, calc(100% - 24px)); margin: 0;
+  display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 94%, var(--bar)); color: var(--ink);
+  box-shadow: 0 4px 18px rgb(0 0 0 / .14); user-select: none; -webkit-user-select: none;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px) }
+@media (prefers-color-scheme: dark) { #peek, #tip { box-shadow: 0 6px 22px rgb(0 0 0 / .45) } }
+#peek { bottom: max(12px, env(safe-area-inset-bottom, 0px)); height: auto; min-height: 38px; padding: 7px 13px; text-align: start; font-size: 15px; line-height: 1.5 }
+#peek[data-edge="top"] { top: 56px; bottom: auto }
+#peek:hover { background: color-mix(in srgb, var(--paper) 88%, var(--head)) }
+#peek.pass { pointer-events: none }
+#peek .peek-dir { flex: none; color: var(--head); font: 600 14px/1 system-ui, sans-serif }
+#peek .peek-text { min-width: 0; flex: 1 1 auto; font-family: "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+#peek .peek-text:lang(ja) { font-family: "Hiragino Mincho ProN", "YuMincho", "Yu Mincho", "Noto Serif JP", serif; line-height: 1.7; line-break: strict }
+#peek .peek-text:lang(zh) { font-family: "Songti SC", "Noto Serif SC", SimSun, serif; line-height: 1.65 }
+#peek .peek-text:lang(ko) { font-family: "AppleMyungjo", "Noto Serif KR", Batang, serif; line-height: 1.6 }
+#peek .peek-mark { background: var(--sel); border-radius: 3px; padding: .04em .2em; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+#peek .peek-mark.faint { background: var(--faint); border-bottom: 2px solid var(--under) }
+#peek .peek-sep { color: var(--mute) }
+#tip { bottom: max(12px, env(safe-area-inset-bottom, 0px)); max-width: min(520px, calc(100% - 24px)); padding: 6px 6px 6px 12px; font-size: 13px; line-height: 1.45;
+  background: color-mix(in srgb, var(--bar) 94%, var(--paper)); color: color-mix(in srgb, var(--ink) 84%, var(--mute)) }
+#tip .tip-dot { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--sel); border-bottom: 2px solid var(--under) }
+#tip .tip-text { min-width: 0; flex: 1 1 auto; overflow-wrap: break-word }
+#tip .tip-close { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 7px; color: var(--mute); font-size: 16px; line-height: 1; display: grid; place-items: center }
+#tip .tip-close:hover { background: color-mix(in srgb, var(--head) 13%, transparent); color: var(--ink) }
+
+/* a book made from a PDF: figures cut from the page, and the pages themselves */
+.crop { margin: .3em 0; border-radius: 4px; background: #fff no-repeat }
+.pn > * { padding-block: 10px 4px; color: var(--mute); font: 500 12px system-ui, sans-serif !important }
+[data-mode][aria-pressed="true"] { background: color-mix(in srgb, var(--head) 18%, transparent); font-weight: 600 }
+#jump { display: flex; align-items: center; padding: 0 8px; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap }
+#at { width: 3.2em; height: 28px; padding: 0 5px; border: 1px solid transparent; border-radius: 6px; font: inherit; color: inherit; background: none; text-align: right }
+#at:hover { border-color: var(--line) } #at:focus { color: var(--ink); background: var(--paper); outline-offset: 0 }
+#desk { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; --sel: #b3d1ff; --faint: #dbe8fd; --under: #7ea6e6; color-scheme: light; touch-action: pan-x pan-y pinch-zoom }
+.pane { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; cursor: text; user-select: none; -webkit-user-select: none }
+.stack { display: flex; flex-direction: column; gap: 12px; width: max-content; min-width: 100%; padding: 14px 0 70px }
+.sheet { position: relative; flex: none; margin: 0 auto; overflow: hidden; background: #fff; color: #111; box-shadow: 0 1px 3px #0003 }
+.sheet .in { position: absolute; top: 0; height: 100% }
+.sheet img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none }
+.patch { position: absolute; pointer-events: none }
+.t { position: absolute; margin: 0; overflow-wrap: anywhere; line-break: strict; white-space: normal }
+.t:is(:lang(ja), :lang(zh), :lang(ko)) i { font-style: normal; font-weight: 600 }
+.marks { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply }
+.marks i { position: absolute; background: var(--sel); border-radius: 1px }
+.marks i.faint { background: var(--faint); border-bottom: 2px solid var(--under) }
+.note { position: absolute; left: 50%; top: 12px; translate: -50% 0; padding: 3px 14px; border-radius: 20px; background: #1c2433d9; color: #fff; font-size: 13px; pointer-events: none; white-space: nowrap }
+
+/* a narrow window: the translation comes below its paragraph */
+@media (max-width: 760px) {
+  header { padding: 0 6px } #jump { display: none }
+  main { padding: 0 0 60px }
+  .row { grid-template-columns: 1fr }
+  .row > * { padding-inline: 20px; border-radius: 0 !important }
+  .row > [data-side="0"] { padding-bottom: .35em }
+  .row > [data-side="1"] { padding-bottom: 1.5em; color: color-mix(in srgb, var(--ink) 80%, var(--head)) }
+  .row:first-child > [data-side="1"] { padding-top: 0 }
+  .row > .same { display: none }
+}
+@media print { header, #peek, #tip { display: none !important } .row > * { background: none } }
+</style>
+</head>
+<body>
+<header><b>After Dark</b><form id="jump"><input id="at" inputmode="numeric" autocomplete="off" aria-label="Page">/ 1</form><button data-mode="pages">Pages</button><button data-mode="text">Texte</button><button class="size" data-by="-1" aria-label="Plus petit">−</button><button class="size" data-by="1" aria-label="Plus grand">＋</button></header>
+<p id="still" lang="fr">Dans cet aperçu, rien ne s’allume. Ouvrez la page dans un navigateur. Si vous voulez lire sur un iPad ou une autre tablette, dites-le à votre IA : elle affiche un code QR qui ouvre la page sur la tablette.</p><script>document.getElementById("still").remove()</script>
+<div id="answer" lang="fr" aria-live="polite"></div>
+<div id="desk" hidden></div>
+<main>
+<div class="row pn" data-p="0"><p>1</p><p class="same">1</p></div>
+<div class="row h1"><p data-side="0" lang="en" dir="auto">After Dark</p><p data-side="1" lang="fr" dir="auto">À la nuit tombée</p></div>
+<div class="row p"><p data-side="0" lang="en" dir="auto">I turned the lights off.</p><p data-side="1" lang="fr" dir="auto">J’ai éteint la lumière.</p></div>
+<div class="row p"><p data-side="0" lang="en" dir="auto">My shadow stayed.</p><p data-side="1" lang="fr" dir="auto">Mon ombre est restée.</p></div>
+<div class="row p"><p data-side="0" lang="en" dir="auto">I waved. It waved back.</p><p data-side="1" lang="fr" dir="auto">Je lui ai fait signe de la main. Elle m’a rendu mon salut.</p></div>
+<div class="row p"><p data-side="0" lang="en" dir="auto">Then it turned the lights on.</p><p data-side="1" lang="fr" dir="auto">Puis elle a allumé la lumière.</p></div>
+</main>
+<div id="beside" hidden>
+
+</div>
+<script type="application/json" id="sheets">{"pages":[{"w":400.0,"h":285.0,"loose":[]}],"crop":[0,1],"blocks":[{"k":"h1","size":23.0,"bold":true,"center":true,"cell":false,"frames":[{"p":0,"box":[144.0,21.5,109.4,25.4],"rows":1,"lines":[0]}],"lines":[[144.0,21.5,109.4,25.4,"#000000","#ffffff",39.2]],"row":1,"map":[[0,144.0,196.3,0,5],[0,202.1,253.4,6,10]]},{"k":"p","size":15.0,"bold":false,"center":false,"cell":false,"frames":[{"p":0,"box":[57.0,84.6,131.2,16.6],"rows":1,"lines":[0]}],"lines":[[57.0,84.6,131.2,16.6,"#000000","#ffffff",30.1]],"row":2,"map":[[0,57.0,62.0,0,1],[0,65.7,104.1,2,8],[0,107.8,126.1,9,12],[0,129.9,163.2,13,19],[0,167.0,188.2,20,24]]},{"k":"p","size":15.0,"bold":false,"center":false,"cell":false,"frames":[{"p":0,"box":[57.0,129.6,116.2,16.6],"rows":1,"lines":[0]}],"lines":[[57.0,129.6,116.2,16.6,"#000000","#ffffff",30.1]],"row":3,"map":[[0,57.0,77.8,0,2],[0,81.6,127.4,3,9],[0,131.2,173.2,10,17]]},{"k":"p","size":15.0,"bold":false,"center":false,"cell":false,"frames":[{"p":0,"box":[57.0,174.6,143.3,16.6],"rows":1,"lines":[0]}],"lines":[[57.0,174.6,143.3,16.6,"#000000","#ffffff",29.9]],"row":4,"map":[[0,57.0,62.0,0,1],[0,65.7,108.6,2,8],[0,112.4,121.6,9,11],[0,125.3,164.5,12,17],[0,168.2,200.3,18,23]]},{"k":"p","size":15.0,"bold":false,"center":false,"cell":false,"frames":[{"p":0,"box":[57.0,219.6,166.7,16.6],"rows":1,"lines":[0]}],"lines":[[57.0,219.6,166.7,16.6,"#000000","#ffffff",47.7]],"row":5,"map":[[0,57.0,87.8,0,4],[0,91.6,99.9,5,7],[0,103.7,142.0,8,14],[0,145.7,164.1,15,18],[0,167.8,201.2,19,25],[0,204.9,223.7,26,29]]}]}</script>
+<script type="text/plain" class="page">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</script><script type="application/json" id="tied">{"title":"After Dark","tied":[null,[[[0,10],[0,16],[[[[0,10]],[[0,16]]]]]],[[[0,24],[0,23],[[[[0,1]],[[0,2]]],[[[2,8],[20,23]],[[5,11]]],[[[13,19]],[[15,22]]]]]],[[[0,17],[0,21],[[[[0,2]],[[0,3]]],[[[3,9]],[[4,9]]],[[[10,16]],[[10,20]]]]]],[[[0,8],[0,32],[[[[0,1]],[[0,2]]],[[[2,7]],[[10,31]]]]],[[9,23],[33,58],[[[[9,11]],[[33,37]]],[[[12,22]],[[42,57]]]]]],[[[0,29],[0,30],[[[[0,4]],[[0,4]]],[[[5,7]],[[5,9]]],[[[8,14],[26,28]],[[12,18]]],[[[19,25]],[[22,29]]]]]]]}</script>
+<script type="module">
+// The reading page. The text is plain HTML and can be read without this script;
+// the script adds one thing: what is chosen on one side lights up on the other.
+//
+// tied[i] belongs to the i-th .row and lists its sentences:
+//   [[start, end] in the original, [start, end] in the translation, links]
+//   a link: [[[start, end], ...] in the original, [[start, end], ...] in the translation]
+
+const $ = q => document.querySelector(q), root = document.documentElement;
+const main = $("main"), rows = [...document.querySelectorAll(".row")], shown = rows.filter(r => main.contains(r));
+const { tied, title } = JSON.parse($("#tied").textContent);
+const LETTER = /[\p{L}\p{N}]/u;
+const cell = (row, side) => row.querySelector(`[data-side="${side}"]`);
+
+/* ---------- places in a text ---------- */
+/** How many characters of `el` stand before a place in the document. */
+function offset(el, node, at) {
+  const before = document.createRange();
+  before.selectNodeContents(el); before.setEnd(node, at);
+  return before.toString().length;
+}
+/** The characters [a, z) of `el` as a range. */
+function stretch(el, a, z) {
+  const range = document.createRange(), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let n = 0, open = false;
+  for (let t; (t = walk.nextNode()); n += t.length) {
+    if (!open && a < n + t.length) { range.setStart(t, a - n); open = true }
+    if (open && z <= n + t.length) { range.setEnd(t, z - n); return range }
+  }
+  return null;
+}
+
+/* ---------- which words belong together ---------- */
+const STOP = /[,;:.!?()\[\]—“”"、。，；：！？（）「」『』《》…]/;
+const HELPERS = new Set("is are was were be been being has have had do does did will would shall it they we you i he she who which that there".split(" "));
+const ADVERBS = new Set("also often always still even just not only mostly now so really actually very quite super too then more most merely simply never".split(" "));
+const TRAILING = new Set(["ja", "zh", "th"]);          // は, が, 的 follow the word they belong to; "the" and "of" go before it
+const segmenters = new Map();
+function words(text, lang) {
+  if (!segmenters.has(lang)) segmenters.set(lang, new Intl.Segmenter(lang, { granularity: "word" }));
+  return [...segmenters.get(lang).segment(text)].filter(w => w.isWordLike).map(w => [w.index, w.index + w.segment.length]);
+}
+/** Words that nobody tied (the, it / は, が) lean on the nearest tied word of their clause: for each link, the words that lean on it. */
+function leaning(sentence, side, el) {
+  const store = sentence.lean ??= [];
+  if (store[side]) return store[side];
+  const [a, z] = sentence[side], text = el.textContent.slice(a, z), lang = el.lang, back = TRAILING.has(lang.split("-")[0]), out = sentence[2].map(() => []);
+  const tiedWords = sentence[2].flatMap((l, k) => l[side].map(s => [s[0] - a, s[1] - a, k])).sort((p, q) => p[0] - q[0]);
+  for (const word of words(text, lang)) {
+    let free = [word];                                   // what is left of the word once the tied parts are taken out
+    for (const [p, q] of tiedWords) free = free.flatMap(([x, y]) => p < y && q > x ? [[x, p], [q, y]].filter(b => b[1] > b[0]) : [[x, y]]);
+    for (const [x, y] of free) {
+      const later = tiedWords.filter(t => t[0] >= y), helper = lang.startsWith("en") && HELPERS.has(text.slice(x, y).toLowerCase());
+      const ahead = helper && later.find(t => !ADVERBS.has(text.slice(t[0], t[1]).toLowerCase())) || later[0], behind = tiedWords.filter(t => t[1] <= x).at(-1);
+      const okAhead = ahead && !STOP.test(text.slice(y, ahead[0])), okBehind = behind && !STOP.test(text.slice(behind[1], x));
+      const pick = back ? (okBehind ? behind : okAhead ? ahead : behind ?? ahead) : (okAhead ? ahead : okBehind ? behind : ahead ?? behind);
+      if (pick) for (const t of tiedWords) if (t[0] === pick[0] && t[1] === pick[1]) out[t[2]].push([x + a, y + a]);
+    }
+  }
+  return store[side] = out;
+}
+/** What lights up on the other side when [a, z) is chosen on this one: `strong` for the words themselves, `faint` for the nearest guess. */
+function mirror(sentences, side, a, z, el) {
+  const text = el.textContent, other = 1 - side, strong = [], faint = [];
+  for (const s of sentences) {
+    const [from, to] = s[side], links = s[2];
+    let x = Math.max(a, from), y = Math.min(z, to);
+    while (x < y && !LETTER.test(text[x])) x++;
+    while (x < y && !LETTER.test(text[y - 1])) y--;
+    if (x >= y) continue;
+    if (!LETTER.test(text.slice(from, x)) && !LETTER.test(text.slice(y, to))) { strong.push([...s[other]]); continue }        // the whole sentence
+    if (!links.length) { faint.push([...s[other]]); continue }                                                               // its words are not tied
+    const hit = links.filter(l => l[side].some(([p, q]) => p < y && q > x));
+    if (!hit.length) { leaning(s, side, el).forEach((list, k) => { if (list.some(([p, q]) => p < y && q > x)) faint.push(...links[k][other]) }); continue }
+    // pieces that follow each other light up as one, unless a word that was not chosen stands between them
+    const rest = links.filter(l => !hit.includes(l)).flatMap(l => l[other]), out = [];
+    for (const piece of hit.flatMap(l => l[other]).sort((p, q) => p[0] - q[0])) {
+      const last = out.at(-1);
+      if (last && !rest.some(r => r[0] < piece[0] && r[1] > last[1])) last[1] = Math.max(last[1], piece[1]); else out.push([...piece]);
+    }
+    strong.push(...out);
+  }
+  const joined = [];
+  for (const s of strong) if (joined.length && s[0] - joined.at(-1)[1] <= 1) joined.at(-1)[1] = s[1]; else joined.push(s);
+  return { strong: joined, faint };
+}
+/** One click takes the word, two the sentence, three the paragraph. */
+function around(sentences, side, at, clicks, el) {
+  at = [at, at - 1, at + 1].find(k => LETTER.test(el.textContent[k] ?? "")) ?? at;        // beside a word is close enough
+  const s = sentences?.find(q => at >= q[side][0] && at < q[side][1]), whole = [0, el.textContent.length];
+  if (clicks > 2) return whole;
+  if (clicks > 1) return s ? s[side] : whole;
+  return s?.[2].flatMap(l => l[side]).find(([a, z]) => at >= a && at < z) ?? words(el.textContent, el.lang).find(([a, z]) => at >= a && at < z);
+}
+
+/* ---------- choosing: the browser's own selection, so that copying, looking up and reading aloud work as everywhere ---------- */
+let side = 0;                                            // the column the reader is in; the other one is left out of the selection
+const enter = s => { side = +s; root.classList.toggle("from-0", !side); root.classList.toggle("from-1", !!side) };
+const sideOf = node => (node?.nodeType === 1 ? node : node?.parentElement)?.closest("[data-side]")?.dataset.side;
+/** The chosen part of every paragraph on the reader's side. */
+function chosen() {
+  const s = getSelection();
+  if (!s.rangeCount || s.isCollapsed) return [];
+  const range = s.getRangeAt(0), out = [];
+  if (!range.intersectsNode(main)) return [];
+  let i = rows.findIndex(r => range.intersectsNode(r));
+  for (; i >= 0 && i < rows.length && range.intersectsNode(rows[i]); i++) {
+    const el = cell(rows[i], side); if (!el || !range.intersectsNode(el)) continue;
+    const a = el.contains(range.startContainer) ? offset(el, range.startContainer, range.startOffset) : 0, z = el.contains(range.endContainer) ? offset(el, range.endContainer, range.endOffset) : el.textContent.length;
+    if (a < z) out.push({ i, el, a, z });
+  }
+  return out;
+}
+/** Boxes of light behind the words. (The Highlight API would do this, but Safari paints it wrongly next to a selection.) */
+const lamps = [];
+function light(el, a, z, kind) {
+  const home = el.getBoundingClientRect(), made = [];
+  for (const r of stretch(el, a, z)?.getClientRects() ?? []) {
+    const lamp = document.createElement("span"); lamp.className = "lit " + kind;
+    lamp.style.cssText = `left:${r.left - home.left - el.clientLeft}px;top:${r.top - home.top - el.clientTop}px;width:${r.width}px;height:${r.height}px`;
+    el.append(lamp); lamps.push(lamp); made.push(lamp);
+  }
+  return made;
+}
+/* ---------- off-screen counterpart peek and first-time hint ---------- */
+const UI = {
+  en: ["Click or tap a word to highlight its match", "Dismiss", "Jump to match"],
+  ja: ["本文の語をクリックかタップすると、対応する語が光ります", "閉じる", "対応箇所へ移動"],
+  zh: ["点击或轻触正文词句，高亮对应处", "关闭", "跳转到对应处"],
+  "zh-hant": ["點擊或輕觸正文詞句，標示對應處", "關閉", "跳至對應處"],
+  es: ["Haz clic en una palabra o tócala para ver su equivalente", "Cerrar", "Ir al equivalente"],
+  pt: ["Clique ou toque em uma palavra para ver o equivalente", "Fechar", "Ir para o equivalente"],
+  ko: ["본문 단어를 클릭·탭하면 대응 부분이 강조됩니다", "닫기", "대응 위치로 이동"],
+  de: ["Wort anklicken oder antippen, um die Entsprechung zu zeigen", "Schließen", "Zur Entsprechung springen"],
+  fr: ["Cliquez sur un mot ou touchez-le pour voir son équivalent", "Fermer", "Aller à l’équivalent"],
+  it: ["Clicca o tocca una parola per vedere la corrispondenza", "Chiudi", "Vai alla corrispondenza"],
+  nl: ["Klik of tik op een woord om de tegenhanger te markeren", "Sluiten", "Ga naar tegenhanger"],
+  ru: ["Нажмите на слово, чтобы подсветить соответствие", "Закрыть", "Перейти к соответствию"],
+};
+const uiLang = (l => { const s = (l || "en").toLowerCase().replace(/_/g, "-"); return /^zh-(?:hant|tw|hk|mo)\b/.test(s) ? "zh-hant" : s.split("-")[0] })(root.lang);
+const ui = UI[uiLang] ?? UI.en;
+const headerEl = $("header");
+const peek = document.createElement("button");
+peek.type = "button"; peek.id = "peek"; peek.hidden = true;
+const peekDir = document.createElement("span"); peekDir.className = "peek-dir"; peekDir.setAttribute("aria-hidden", "true");
+const peekText = document.createElement("span"); peekText.className = "peek-text"; peekText.dir = "auto";
+peek.append(peekDir, peekText);
+document.body.append(peek);
+let tip = null, peekData = null, peekSaved = null, peekHold = false, peekHoldTimer = 0, peekDue = 0;
+function dismissTip() {
+  if (!tip) return;
+  tip.remove(); tip = null;
+  kept.set("page-for-page/hint", 1);
+}
+function hidePeek() { peek.hidden = true; peek.removeAttribute("data-edge"); peek.style.top = "" }
+function rectsOf(els) {
+  const out = [];
+  for (const el of els) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) out.push(r) }
+  return out;
+}
+function viewBounds() { return [Math.max(0, headerEl?.getBoundingClientRect().bottom ?? 0), innerHeight] }
+function syncPeek(rebuild = false) {
+  if (main.hidden || !peekData || !peekData.other.length || !peekData.items.length) { hidePeek(); return }
+  const [vTop, vBot] = viewBounds();
+  if (vBot - vTop < 60) { hidePeek(); return }
+  const ownR = rectsOf(peekData.own), otherR = rectsOf(peekData.other);
+  if (!ownR.length || !otherR.length) { hidePeek(); return }
+  if (!ownR.some(r => Math.min(r.bottom, vBot) - Math.max(r.top, vTop) > 2)) { hidePeek(); return }
+  if (otherR.some(r => Math.min(r.bottom, vBot) - Math.max(r.top, vTop) >= Math.min(r.height, 24) * .75)) { hidePeek(); return }
+  const oTop = Math.min(...otherR.map(r => r.top)), oBot = Math.max(...otherR.map(r => r.bottom));
+  const uTop = Math.min(...ownR.map(r => r.top)), uBot = Math.max(...ownR.map(r => r.bottom));
+  const dir = oBot <= vTop + 4 ? -1 : oTop >= vBot - 4 ? 1 : (oTop + oBot) / 2 < (vTop + vBot) / 2 ? -1 : 1;
+  peekDir.textContent = dir < 0 ? "↑" : "↓";
+  if (rebuild) {
+    peekText.lang = peekData.lang || root.lang;
+    peekText.dir = peekData.dir || "auto";
+    peekText.replaceChildren();
+    let chars = 0;
+    peekData.items.forEach((it, idx) => {
+      if (chars >= 400) return;
+      if (idx) { const sep = document.createElement("span"); sep.className = "peek-sep"; sep.textContent = " … "; peekText.append(sep); chars += 3 }
+      const sp = document.createElement("span"); sp.className = it.faint ? "peek-mark faint" : "peek-mark";
+      const txt = it.text.slice(0, 400 - chars); sp.textContent = txt; chars += txt.length;
+      peekText.append(sp);
+    });
+    peek.setAttribute("aria-label", `${ui[2]}: ${peekData.items.map(it => it.text).join(" … ").slice(0, 200)}`);
+  }
+  let edge = dir < 0 ? "top" : "bottom";
+  peek.dataset.edge = edge;
+  peek.style.top = edge === "top" ? Math.round(vTop + 8) + "px" : "";
+  peek.hidden = false;
+  const ph = peek.offsetHeight || 44, topEnd = vTop + 8 + ph + 8, botStart = vBot - 12 - ph - 8;
+  const hitsBot = uBot > botStart && uTop < vBot, hitsTop = uTop < topEnd && uBot > vTop;
+  if (edge === "bottom" && hitsBot && !hitsTop) edge = "top";
+  else if (edge === "top" && hitsTop && !hitsBot) edge = "bottom";
+  peek.dataset.edge = edge;
+  peek.style.top = edge === "top" ? Math.round(vTop + 8) + "px" : "";
+}
+function jumpPeek() {
+  clearTimeout(peekHoldTimer); peekHold = false;
+  const data = peekData ?? peekSaved; peekSaved = null;
+  if (!data || main.hidden) { hidePeek(); return }
+  const s = getSelection();
+  if (data.sel && (!s.rangeCount || s.isCollapsed)) {
+    const { aEl, a, zEl, z } = data.sel;
+    const rA = aEl === zEl ? stretch(aEl, a, z) : stretch(aEl, a, aEl.textContent.length);
+    const rZ = aEl === zEl ? rA : stretch(zEl, 0, z);
+    if (rA && rZ) s.setBaseAndExtent(rA.startContainer, rA.startOffset, rZ.endContainer, rZ.endOffset);
+  }
+  const [vTop, vBot] = viewBounds(), pad = 24, safeTop = vTop + pad, safeBot = vBot - pad, safeH = Math.max(40, safeBot - safeTop);
+  const otherR = data.other.some(el => el.isConnected) ? rectsOf(data.other) : data.otherRanges.flatMap(g => [...stretch(g.el, g.a, g.z)?.getClientRects() ?? []]).filter(r => r.width > 0 && r.height > 0);
+  const ownR = data.own.some(el => el.isConnected) ? rectsOf(data.own) : (data.sel ? [...stretch(data.sel.aEl, data.sel.a, data.sel.aEl === data.sel.zEl ? data.sel.z : data.sel.aEl.textContent.length)?.getClientRects() ?? []] : []).filter(r => r.width > 0 && r.height > 0);
+  if (!otherR.length) return;
+  const oTop = Math.min(...otherR.map(r => r.top)), oBot = Math.max(...otherR.map(r => r.bottom));
+  let dy;
+  if (ownR.length) {
+    const uTop = Math.min(...ownR.map(r => r.top)), uBot = Math.max(...ownR.map(r => r.bottom));
+    if (Math.max(uBot, oBot) - Math.min(uTop, oTop) <= safeH) {
+      dy = oBot > safeBot ? oBot - safeBot : oTop < safeTop ? oTop - safeTop : 0;
+      if (uTop - dy < safeTop) dy = uTop - safeTop;
+      if (uBot - dy > safeBot) dy = uBot - safeBot;
+    } else {
+      dy = oBot - oTop <= safeH ? (oTop + oBot) / 2 - (safeTop + safeBot) / 2 : oTop - safeTop;
+    }
+  } else {
+    dy = oBot - oTop <= safeH ? (oTop + oBot) / 2 - (safeTop + safeBot) / 2 : oTop - safeTop;
+  }
+  if (Math.abs(dy) > 1) scrollBy({ top: dy, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+peek.addEventListener("pointerdown", () => {
+  peekHold = true; clearTimeout(peekHoldTimer);
+  if (peekData) peekSaved = peekData;
+  peekHoldTimer = setTimeout(() => { if (peekHold) { peekHold = false; repaint() } }, 400);
+});
+peek.addEventListener("mousedown", e => e.preventDefault());
+peek.addEventListener("click", jumpPeek);
+
+/** Tells a screen reader what has lit up. */
+const say = list => { if (list.length) dismissTip(); const text = list.slice(0, 40).join(" … ").slice(0, 600); if ($("#answer").textContent !== text) $("#answer").textContent = text };
+let far = false;                                         // more is chosen than is lit: the rest follows as the page is scrolled
+function paint() {
+  if (main.hidden) { peekData = null; hidePeek(); return }
+  const list = chosen(), told = [], work = [], items = [], otherRanges = []; far = false;
+  let otherLang = "", otherDir = "auto";
+  if (list.length) dismissTip();
+  for (const c of list) {
+    const r = rows[c.i].getBoundingClientRect(); if (r.bottom < -innerHeight || r.top > 2 * innerHeight) { far = true; continue }
+    const there = tied[c.i] && cell(rows[c.i], 1 - side), m = there && mirror(tied[c.i], side, c.a, c.z, c.el);
+    work.push([c.el, c.a, c.z, "own"]);
+    if (m) {
+      if (!otherLang && there.lang) otherLang = there.lang;
+      if (there.dir) otherDir = there.dir;
+      for (const s of m.strong) {
+        const t = there.textContent.slice(...s);
+        work.push([there, ...s, "other"]); told.push(t); otherRanges.push({ el: there, a: s[0], z: s[1] });
+        if (t.trim() && items.length < 40) items.push({ text: t, faint: false });
+      }
+      for (const s of m.faint) {
+        const t = there.textContent.slice(...s);
+        work.push([there, ...s, "faint"]); otherRanges.push({ el: there, a: s[0], z: s[1] });
+        if (t.trim() && items.length < 40) items.push({ text: t, faint: true });
+      }
+    }
+  }
+  for (const lamp of lamps.splice(0)) lamp.remove();
+  const ownLamps = [], otherLamps = [];
+  for (const w of work) (w[3] === "own" ? ownLamps : otherLamps).push(...light(...w));
+  say(told);
+  if (otherLamps.length && items.length) {
+    peekData = { own: ownLamps, other: otherLamps, otherRanges, items, lang: otherLang, dir: otherDir, sel: { aEl: list[0].el, a: list[0].a, zEl: list.at(-1).el, z: list.at(-1).z } };
+    syncPeek(true);
+  } else {
+    peekData = null;
+    if (!peekHold) hidePeek();
+  }
+}
+let due = 0;
+const repaint = () => { due ||= requestAnimationFrame(() => { due = 0; paint() }) };
+const repeek = () => { peekDue ||= requestAnimationFrame(() => { peekDue = 0; syncPeek() }) };
+document.addEventListener("selectionchange", () => { const s = sideOf(getSelection().anchorNode); if (s !== undefined && +s !== side) enter(s); repaint() });
+addEventListener("resize", repaint);
+addEventListener("scroll", () => { if (far) repaint(); else if (peekData) repeek() }, { passive: true });
+visualViewport?.addEventListener("resize", () => { if (peekData) repeek() });
+visualViewport?.addEventListener("scroll", () => { if (peekData) repeek() });
+function caret(x, y) {
+  const p = document.caretPositionFromPoint?.(x, y), r = !p && document.caretRangeFromPoint?.(x, y);
+  return p ? { node: p.offsetNode, at: p.offset } : r ? { node: r.startContainer, at: r.startOffset } : null;
+}
+/** The character under the pointer, or -1 beside the text. */
+function under(el, x, y) {
+  const p = caret(x, y);
+  if (!p || !el.contains(p.node)) return -1;
+  const o = offset(el, p.node, p.at), off = k => Math.min(...[...k >= 0 && stretch(el, k, k + 1)?.getClientRects() || []].filter(r => y >= r.top - 6 && y <= r.bottom + 6).map(r => Math.max(r.left - x, x - r.right, 0)), Infinity);
+  const [k, far] = [o - 1, o].map(k => [k, off(k), LETTER.test(el.textContent[k] ?? "") ? 0 : 1.5]).sort((a, b) => a[1] + a[2] - b[1] - b[2])[0];        // rather the letter than the space beside it
+  return far <= 2 ? k : -1;
+}
+let down = { x: 0, y: 0 }, last = { t: 0, x: 0, y: 0, n: 0 };
+main.addEventListener("pointerdown", e => { const s = sideOf(e.target); if (s !== undefined) enter(s); down = { x: e.clientX, y: e.clientY }; peek.classList.add("pass") });
+const endMainDrag = () => { peek.classList.remove("pass") };
+addEventListener("pointerup", endMainDrag);
+addEventListener("pointercancel", () => { endMainDrag(); if (peekHold) { peekHold = false; repaint() } });
+main.addEventListener("mousedown", e => { if (e.button || e.shiftKey) return; if (e.detail > 1) e.preventDefault(); else getSelection().removeAllRanges() });
+main.addEventListener("click", e => {
+  const el = e.target.closest("[data-side]");
+  if (!el || e.button || e.shiftKey || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;                     // the end of a drag
+  const again = e.timeStamp - last.t < 450 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 12;
+  last = { t: e.timeStamp, x: e.clientX, y: e.clientY, n: again ? last.n + 1 : 1 };
+  const at = under(el, e.clientX, e.clientY), span = at >= 0 && around(tied[rows.indexOf(el.parentElement)], side, at, last.n, el), r = span && stretch(el, ...span);
+  if (r) getSelection().setBaseAndExtent(r.startContainer, r.startOffset, r.endContainer, r.endOffset); else getSelection().removeAllRanges();
+});
+document.addEventListener("copy", e => {
+  const text = chosen().map(c => c.el.textContent.slice(c.a, c.z)).join("\n\n");
+  if (text) { e.clipboardData.setData("text/plain", text); e.preventDefault() }
+});
+addEventListener("keydown", e => { if (e.key === "Escape") { getSelection().removeAllRanges(); dismissTip() } });
+
+/* ---------- the bar at the top ---------- */
+const kept = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
+const top = () => { let a = 0, z = shown.length - 1; while (a < z) { const m = (a + z) >> 1; shown[m].getBoundingClientRect().bottom > 66 ? z = m : a = m + 1 } return a };
+const heads = [...document.querySelectorAll("#contents option")].map(o => +o.value);
+const place = "page-for-page/" + title + "/" + rows.length;
+function moved() {
+  if (main.hidden) return;
+  const at = top(); kept.set(place, at);
+  if (heads.length) $("#contents").value = heads.findLast(h => h <= at) ?? heads[0];
+}
+let rest; addEventListener("scroll", () => { clearTimeout(rest); rest = setTimeout(moved, 150) }, { passive: true });
+if (heads.length) $("#contents").onchange = e => { rows[e.target.value].scrollIntoView(); e.target.blur() };
+let size = kept.get("page-for-page/size", 18);
+function resize(by) {
+  const at = rows[top()], was = at?.getBoundingClientRect().top;
+  size = Math.min(34, Math.max(12, size + by)); root.style.setProperty("--fs", size + "px"); kept.set("page-for-page/size", size);
+  if (by && at && scrollY > 4) scrollBy(0, at.getBoundingClientRect().top - was);
+  repaint();
+}
+for (const b of document.querySelectorAll(".size")) b.onclick = () => resize(+b.dataset.by);
+
+for (const img of document.querySelectorAll("img.same")) img.src = img.closest(".row").querySelector("img").src;            // a picture stands on both sides but is stored once
+if (!kept.get("page-for-page/hint", 0) && tied.some(Boolean)) {
+  tip = document.createElement("div"); tip.id = "tip"; tip.setAttribute("role", "note");
+  const dot = document.createElement("span"); dot.className = "tip-dot"; dot.setAttribute("aria-hidden", "true");
+  const msg = document.createElement("span"); msg.className = "tip-text"; msg.dir = "auto"; msg.textContent = ui[0];
+  const close = document.createElement("button"); close.type = "button"; close.className = "tip-close"; close.setAttribute("aria-label", ui[1]);
+  const x = document.createElement("span"); x.setAttribute("aria-hidden", "true"); x.textContent = "×"; close.append(x);
+  close.onclick = dismissTip;
+  tip.append(dot, msg, close);
+  document.body.append(tip);
+}
+resize(0);
+history.scrollRestoration = "manual";
+if (kept.get(place, 0) > 0) shown[Math.min(shown.length - 1, kept.get(place, 0))]?.scrollIntoView();
+moved();
+
+/* ==========================================================================================================
+   The pages as they were printed. Only in books made from a PDF, and added after reader.js.
+   Left: the picture of the page. Right: the same picture with the translation set over the words it replaces.
+   All measures are in points of the PDF; --z says how large a point is on the screen.
+   ========================================================================================================== */
+const { pages, crop, blocks } = JSON.parse($("#sheets").textContent);
+const desk = $("#desk"), LANG = root.lang, tight = /^(?:ja|zh|ko)\b/.test(LANG);
+const make = (tag, cls = "", css = "") => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e };
+const px = v => `calc(var(--z)*${v.toFixed(2)}px)`;
+const put = (e, [x, y, w, h]) => { e.style.left = px(x); e.style.top = px(y); if (w !== undefined) e.style.width = px(w); if (h !== undefined) e.style.height = px(h); return e };
+const middle = list => list.toSorted((a, b) => a - b)[list.length >> 1];
+blocks.forEach((b, i) => {
+  b.i = i;
+  b.el = [0, 1].map(s => cell(rows[b.row], s));                                         // its text, in the running text or beside it
+  b.live = !b.el[1].classList.contains("todo") && b.el[1].textContent !== b.el[0].textContent;
+  if (!b.live) b.el[1] = b.el[0];                                                       // left as it is, or not translated yet: the right page shows the original
+  b.head = /^h/.test(b.k);
+});
+const on = pages.map(() => []);                                                         // page -> [block, number of the frame]: a paragraph may run over a column or a page
+blocks.forEach(b => b.frames.forEach((f, k) => on[f.p].push([b, k])));
+const pictures = [];
+function picture(n) {
+  if (!pictures[n]) { const data = atob(document.querySelectorAll("script.page")[n].textContent.trim()); pictures[n] = URL.createObjectURL(new Blob([Uint8Array.from(data, c => c.charCodeAt(0))], { type: "image/webp" })) }
+  return pictures[n];
+}
+// figures and tables in the running text are pieces of the page picture
+const frames = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.style.backgroundImage = `url(${picture(+e.target.dataset.p)})`; frames.unobserve(e.target) } }, { rootMargin: "100% 0px" });
+for (const e of document.querySelectorAll(".crop")) frames.observe(e);
+
+/* ---------- setting the translation ---------- */
+const FONT = { ja: '"Hiragino Mincho ProN","YuMincho","Yu Mincho","Noto Serif JP",serif', zh: '"Songti SC","Noto Serif SC",SimSun,serif', ko: '"AppleMyungjo","Noto Serif KR",Batang,serif' }[LANG.split("-")[0]] ?? '"Iowan Old Style",Charter,"Palatino Linotype",Georgia,serif';
+const LEADING = tight ? [1.38, 1.62] : [1.16, 1.36], TITLE = ";word-break:auto-phrase;text-wrap:balance;";
+const BULLET = /^(?:[•●▪◦‣∙]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)])\s*/;
+const body = b => b.k === "p" || b.k === "li";
+const text = (b, a = 0, z = Infinity) => a < Math.min(z, b.el[1].textContent.length) ? stretch(b.el[1], a, Math.min(z, b.el[1].textContent.length)).cloneContents() : document.createTextNode("");
+const meter = document.body.appendChild(make("div", "t"));
+/** Width and height of a text once it is set. Measured at double size, which rounds more finely. */
+function measure(what, w, fs, lh, weight, extra = "") {
+  meter.style.cssText = `visibility:hidden;left:-9999px;top:0;width:${w * 2}px;font:${weight} ${fs * 2}px/${lh} ${FONT};${extra}`; meter.lang = LANG;
+  meter.replaceChildren(what); return meter.scrollHeight / 2;
+}
+function largest(lo, hi, fits) { if (fits(hi)) return hi; for (let i = 0; i < 8; i++) { const m = (lo + hi) / 2; fits(m) ? lo = m : hi = m } return lo }
+/** The room a frame of the original leaves for its translation. */
+function room(b, k) {
+  const f = b.frames[k], page = pages[f.p], own = f.lines.map(i => b.lines[i]), left = Math.min(...f.lines.map(i => b.lines[i][0]));
+  const all = on[f.p].map(([o, j]) => ({ o, box: o.frames[j].box, rows: o.frames[j].rows })).filter(q => q.box !== f.box), loose = page.loose.map(box => ({ o: { k: "skip" }, box, rows: 1 })), near = [...all, ...loose];
+  let [x, y, w, h] = f.box; const mid = b.center && (b.head || f.rows < 3);
+  const level = near.filter(q => q.box[1] < y + h - 1 && q.box[1] + q.box[3] > y + 1);   // what stands beside it
+  if (mid) {
+    const c = x + w / 2, free = level.map(q => q.box[0] + q.box[2] / 2 > c ? q.box[0] - c - 5 : c - q.box[0] - q.box[2] - 5);
+    const half = Math.max(w * .52, Math.min(c - crop[0] * page.w - 8, crop[1] * page.w - 8 - c, Math.max(w * .54, page.w * .3), ...free)); x = c - half; w = half * 2;
+  }
+  else if (f.rows < 2 || b.head) {                                                       // a lone line may run on to the edge of its column, or of the page when nothing stands beside it
+    const texts = all.filter(q => q.o.k !== "skip"), from = Math.min(left, ...texts.map(q => q.box[0])), edge = Math.max(page.w - from, ...texts.map(q => q.box[0] + q.box[2]));
+    const column = all.filter(q => q.rows > 1 && !q.o.center && q.o.live && Math.abs(q.box[0] - x) < 9).map(q => q.box[0] + q.box[2]), beside = level.filter(q => q.box[0] >= x + w).map(q => q.box[0] - 12);
+    w = Math.max(x + w, ...column.length ? column : [Math.min(edge, ...beside)]) - x;
+  }
+  const last = own.at(-1), below = near.filter(q => q.box[1] > y + h - 2 && q.box[0] < x + w - 3 && q.box[0] + q.box[2] > x + 3).map(q => q.box[1]);
+  const next = Math.min(...below, page.h * .96, last[1] + last[3] + last[6] + 1), gap = next - y - h;
+  return { x, y, w, h, mid, room: Math.max(h, next - y - Math.max(2, Math.min(b.size * .5, gap * .55))) };            // some of the space between paragraphs stays
+}
+const settings = [];
+/** Size, leading and line breaks of every paragraph that begins on a page. */
+function typeset(p) {
+  if (settings[p]) return settings[p];
+  const out = settings[p] = new Map(), sizes = new Map(), live = on[p].filter(([b, k]) => !k && b.live).map(([b]) => b);
+  for (const b of live) {
+    const spots = b.frames.map((_, k) => room(b, k)), weight = b.head || b.bold ? 700 : 400, tightest = b.head ? 1.24 : LEADING[0], all = b.el[1].textContent;
+    // the first line steps in, or the rest hangs behind a bullet, as in the original
+    const start = b.frames[0].lines.map(i => b.lines[i]), rest = start.filter(l => l[1] > start[0][1] + start[0][3] * .6), step = rest.length && !b.center ? start[0][0] - Math.min(...rest.map(l => l[0])) : 0;
+    const bullet = step < -.4 * b.size && spots.length < 2 && BULLET.exec(all)?.[0] || "", hang = bullet ? -step : 0, inset = !bullet && step > .5 * b.size && step < 5 * b.size ? step : 0;
+    const w = Math.min(...spots.map(f => f.w)), held = (fs, lh) => spots.map(f => Math.max(1, Math.floor((f.room + (lh - 1) * fs * .7) / (fs * lh))));
+    const o = { spots, weight, w, held, bullet, hang, inset, tightest };
+    o.fits = (fs, lh) => measure(text(b, bullet.length), (w - hang) * .993, fs, lh, weight, (b.head ? TITLE : "") + (inset ? `text-indent:${(o.em || tight ? fs : inset) * 2}px` : "")) <= held(fs, lh).reduce((a, c) => a + c, 0) * fs * lh + .6;
+    o.fs = largest(b.size * .5, b.size * (tight ? .97 : 1), v => o.fits(v, tightest));
+    out.set(b, o); if (body(b)) sizes.set(b.size, [...sizes.get(b.size) ?? [], o.fs]);
+  }
+  // body text keeps one size on the page, as the original does; what room is left goes between the lines
+  for (const [b, o] of out) {
+    if (tight && o.inset) { o.inset = 0; o.em = 1 }
+    if (body(b)) {
+      const usual = Math.max(sizes.get(b.size).toSorted((a, c) => a - c)[Math.floor((sizes.get(b.size).length - 1) / 2)], b.size * .7);
+      if (o.fs < usual * .97) { o.tightest = tight ? 1.26 : 1.1; o.fs = largest(o.fs, usual, v => o.fits(v, o.tightest)) }        // rather a little closer than a little smaller
+      o.fs = Math.min(o.fs, usual);
+    }
+    o.lh = largest(o.tightest, b.head ? 1.36 : LEADING[1], v => o.fits(o.fs, v));
+  }
+  const usual = [...out].filter(([b]) => body(b)).map(([, o]) => o.lh).sort((a, c) => a - c), common = usual[Math.floor((usual.length - 1) * .35)];
+  for (const [b, o] of out) {
+    if (body(b)) o.lh = Math.min(o.lh, common);
+    const n = o.held(o.fs, o.lh); let sum = 0; o.cuts = [0];                            // where the text passes from one frame to the next
+    for (let k = 1; k < n.length; k++) o.cuts.push(lineEnd(b, o, sum += n[k - 1]));
+    o.cuts.push(b.el[1].textContent.length);
+  }
+  return out;
+}
+/** How many characters the first n lines hold. */
+function lineEnd(b, o, n) {
+  measure(text(b), o.w * .998, o.fs, o.lh, o.weight, `text-indent:${(o.em ? o.fs : o.inset) * 2}px`);
+  const end = meter.getBoundingClientRect().top + n * o.fs * o.lh * 2 - 2; let lo = 0, hi = b.el[1].textContent.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; stretch(meter, m, m + 1).getBoundingClientRect().top < end ? lo = m + 1 : hi = m }
+  return lo;
+}
+/** One frame of a paragraph on its page: patches over the printed words, and the translation on top. */
+function lay(b, k) {
+  const o = typeset(b.frames[0].p).get(b), f = b.frames[k], s = o.spots[k], page = pages[f.p], own = f.lines.map(i => b.lines[i]), patches = [];
+  const others = [...on[f.p].flatMap(([q]) => q === b ? [] : q.lines.map((l, i) => [l, i, q]).filter(([, i, q]) => q.frames.some(g => g.p === f.p && g.lines.includes(i))).map(([l]) => l)), ...page.loose];
+  const [bx, by, bw, bh] = f.box, clear = !others.some(l => l[0] < bx + bw && l[0] + l[2] > bx && l[1] < by + bh - 1 && l[1] + l[3] > by + 1);
+  const even = clear && new Set(own.map(l => l[5])).size === 1;                          // one patch for the whole paragraph, or one for each of its lines
+  for (const [x, y, w, h, ground] of even ? [[...f.box, own[0][5]]] : own.map(l => [...l.slice(0, 4), l[5]])) {
+    const near = others.filter(l => l[0] < x + w && l[0] + l[2] > x), slim = b.cell ? .25 : 1.2;       // never over the row above or below, nor over the rules of a table
+    const top = Math.max(y - slim, ...near.map(l => l[1] + l[3]).filter(v => v > y - 6 && v < y + h * .5)), low = Math.min(y + h + slim, ...near.map(l => l[1]).filter(v => v < y + h + 6 && v > y + h * .5));
+    const patch = put(make("div", "patch"), [x - 1.5, top, w + 3, low - top]); patch.style.background = ground; patches.push(patch);
+  }
+  // links are blue, but a paragraph with links in it is not
+  const grey = l => { const c = [1, 3, 5].map(i => parseInt(l[4].slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) < 40 }, whole = b.lines.length > 1 && !b.head;
+  const t = make("p", "t"), line = o.fs * o.lh, single = o.spots.length < 2 && f.rows < 2 && measure(text(b), s.w, o.fs, o.lh, o.weight) < line * 1.3;      // one line stays on the middle of the line it replaces
+  t.lang = LANG; t.dir = "auto"; t.append(text(b, o.cuts[k], o.cuts[k + 1]));
+  put(t, [s.x, single ? s.y + (s.h - line) / 2 : s.y - (o.lh - 1.16) * o.fs / 2, o.spots.length > 1 ? o.w : s.w]);
+  t.style.font = `${o.weight} ${px(o.fs)}/${o.lh} ${FONT}`; t.style.color = (whole ? b.lines.find(grey) ?? b.lines[0] : b.lines[0])[4]; t.style.textAlign = s.mid ? "center" : f.rows > 1 && !b.head && (tight || o.w > o.fs * 34) ? "justify" : "";
+  if (b.head) t.style.cssText += TITLE;
+  if (!k && (o.em || o.inset)) t.style.textIndent = o.em ? "1em" : px(o.inset);
+  if (o.hang) { const m = make("span", "", `display:inline-block;white-space:pre;width:${px(o.hang)};margin-left:${px(-o.hang)};text-indent:0`); m.textContent = o.bullet; t.style.paddingLeft = px(o.hang); t.replaceChildren(m, text(b, o.bullet.length)) }
+  return { patches, t, from: o.cuts[k] };
+}
+/** Which stretch of the picture holds which characters of the original. */
+function printed(b, k) {
+  const f = b.frames[k], out = new Map();
+  for (const [l, x0, x1, a, z] of b.map) if (f.lines.includes(l)) { if (!out.has(l)) out.set(l, []); out.get(l).push([x0, x1, a, z]) }
+  return [...out].map(([l, words]) => ({ words, x: words[0][0], w: words.at(-1)[1] - words[0][0], y: b.lines[l][1], h: b.lines[l][3] }));
+}
+
+/* ---------- the sheets ---------- */
+const part = crop[1] - crop[0], usualWidth = middle(pages.map(p => p.w * part)), sheets = [], NOTE = document.querySelector(".todo:not(:empty)")?.textContent ?? "";
+const watch = new IntersectionObserver(es => { for (const e of es) { const s = sheets[e.target.dataset.n]; s.near = e.isIntersecting; if (s.near) open(s) } }, { rootMargin: "130% 0px" });
+const panes = [0, 1].map(side => { const p = make("div", "pane"), s = make("div", "stack"); p.dataset.side = side; p.append(s); desk.append(p); return p });
+panes.forEach((p, i) => p.addEventListener("scroll", () => { const q = panes[1 - i]; if (Math.abs(p.scrollLeft - q.scrollLeft) > 1) q.scrollLeft = p.scrollLeft }, { passive: true }));
+pages.forEach((p, n) => {
+  const cw = part * p.w, k = Math.min(1, usualWidth / cw);                               // a fold-out is shown as wide as the other pages
+  const el = panes.map(pane => { const e = make("section", "sheet"); e.dataset.n = n; if (k < 1) e.style.setProperty("--z", `calc(var(--z0)*${k})`); e.style.width = px(cw); e.style.height = px(p.h); pane.firstChild.append(e); return e });
+  sheets.push({ n, p, el, k, x0: crop[0] * p.w, bits: [] });
+});
+function open(s) {
+  if (s.open) return; s.open = true; s.marks = []; s.bits = [];
+  s.el.forEach((e, side) => { const inner = make("div", "in"), i = new Image(), m = make("div", "marks"); i.src = picture(s.n); i.alt = ""; inner.style.width = px(s.p.w); inner.style.left = px(-s.x0); inner.append(i, m); e.replaceChildren(inner); s.marks[side] = m });
+  const inner = s.el[1].firstChild, texts = [];
+  for (const [b, k] of on[s.n]) {
+    const lines = printed(b, k); s.bits.push({ b, side: 0, lines });
+    if (!b.live) { s.bits.push({ b, side: 1, lines }); continue }
+    const { patches, t, from } = lay(b, k); s.marks[1].before(...patches); texts.push(t); s.bits.push({ b, side: 1, el: t, from, to: from + t.textContent.length });
+  }
+  inner.append(...texts);
+  if (NOTE && on[s.n].some(([b]) => b.el[1] === b.el[0] && cell(rows[b.row], 1).classList.contains("todo")) && !texts.length) { const n = make("div", "note"); n.textContent = NOTE; inner.parentElement.append(n) }
+  for (const o of sheets) if (o.open && !o.near && Math.abs(o.n - s.n) > 6) { o.open = false; o.bits = []; for (const e of o.el) e.replaceChildren() }
+  draw();
+}
+
+/* ---------- choosing words on a sheet: the left one is a picture, so the browser's own selection does not reach it ---------- */
+let sel = null, drag = null;                                                             // sel: { side, a: { b, o }, z: { b, o } }, o counts characters of the paragraph
+const order = (p, q) => p.b.i - q.b.i || p.o - q.o;
+function taken() {
+  if (!sel) return [];
+  const [a, z] = order(sel.a, sel.z) <= 0 ? [sel.a, sel.z] : [sel.z, sel.a], out = [];
+  for (const b of blocks.slice(a.b.i, z.b.i + 1)) { const from = b === a.b ? a.o : 0, to = b === z.b ? z.o : b.el[sel.side].textContent.length; if (from < to) out.push([b, from, to]) }
+  return out;
+}
+function draw() {
+  const spans = [new Map(), new Map()], told = [];
+  const add = (b, side, list, kind) => { if (list.length) spans[side].set(b, [...spans[side].get(b) ?? [], ...list.map(([a, z]) => [a, z, kind])]) };
+  for (const [b, a, z] of taken()) {
+    add(b, sel.side, [[a, z]], "own"); const t = tied[b.row];
+    if (!b.live || !t) { add(b, 1 - sel.side, [[a, z]], "other"); continue }
+    const m = mirror(t, sel.side, a, z, b.el[sel.side]); add(b, 1 - sel.side, m.strong, "other"); add(b, 1 - sel.side, m.faint, "faint");
+    told.push(...m.strong.map(s => b.el[1 - sel.side].textContent.slice(...s)));
+  }
+  say(told);
+  for (const s of sheets) if (s.open) {
+    s.marks.forEach(m => m.replaceChildren());
+    const home = s.el[1].getBoundingClientRect(), scale = z * s.k;
+    for (const bit of s.bits) for (const [a, e, kind] of spans[bit.side].get(bit.b) ?? []) {
+      const lamp = box => s.marks[bit.side].append(put(make("i", kind), box));
+      if (bit.el) {
+        const x = Math.max(a, bit.from) - bit.from, y = Math.min(e, bit.to) - bit.from;
+        if (x < y) for (const r of stretch(bit.el, x, y).getClientRects()) lamp([(r.left - home.left) / scale + s.x0, (r.top - home.top) / scale, r.width / scale, r.height / scale]);
+      } else for (const l of bit.lines) {
+        const hit = l.words.filter(w => w[2] < e && w[3] > a); if (!hit.length) continue;
+        const at = ([x0, x1, p, q], o) => x0 + (x1 - x0) * Math.min(1, Math.max(0, (o - p) / (q - p))), x = at(hit[0], a);
+        lamp([x - .6, l.y - .8, at(hit.at(-1), e) - x + 1.2, l.h + 1.6]);
+      }
+    }
+  }
+}
+/** Where the words of a text really stand: its box may reach over the column beside it. */
+function extent(el) { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect() }
+/** The place nearest to a point: o between two characters, c the character itself. */
+function spot(side, x, y, limit = Infinity) {
+  let best = null, far = limit;
+  for (const s of sheets) {
+    if (!s.open) continue; const r = s.el[side].getBoundingClientRect(); if (r.bottom < -400 || r.top > innerHeight + 400) continue;
+    const zz = z * s.k, X = (x - r.left) / zz + s.x0, Y = (y - r.top) / zz;
+    for (const bit of s.bits) if (bit.side === side) {
+      if (bit.el) { const q = extent(bit.el), d = Math.max(q.left - x, x - q.right, 0) + 3 * Math.max(q.top - y, y - q.bottom, 0); if (d < far) { far = d; best = { bit, q } } }
+      else for (const l of bit.lines) { const d = (Math.max(l.x - X, X - l.x - l.w, 0) + 3 * Math.max(l.y - Y, Y - l.y - l.h, 0)) * zz; if (d < far) { far = d; best = { bit, l, X } } }
+    }
+  }
+  if (!best) return null;
+  const { bit, q, l, X } = best, b = bit.b; let o, c;
+  if (l) { const [x0, x1, a, e] = l.words.findLast(w => w[0] <= X) ?? l.words[0], part = Math.min(1, Math.max(0, (X - x0) / Math.max(.1, x1 - x0))) * (e - a); o = a + Math.round(part); c = a + Math.min(e - a - 1, Math.floor(part)) }
+  else {
+    const cx = Math.min(q.right - 1, Math.max(q.left + 1, x)), cy = Math.min(q.bottom - 1, Math.max(q.top + 1, y)), n = bit.to - bit.from;
+    bit.el.style.zIndex = 1; const p = caret(cx, cy); bit.el.style.zIndex = "";           // boxes may overlap where words do not
+    o = p && bit.el.contains(p.node) ? offset(bit.el, p.node, p.at) : y < (q.top + q.bottom) / 2 ? 0 : n;
+    c = o && [...stretch(bit.el, o - 1, o)?.getClientRects() ?? []].some(r => cx >= r.left && cx < r.right && cy >= r.top - 3 && cy < r.bottom + 3) ? o - 1 : o; o += bit.from; c += bit.from;
+  }
+  return { b, o, c };
+}
+desk.addEventListener("pointerdown", e => {
+  const s = e.target.closest("[data-side]")?.dataset.side; if (e.button || s === undefined) return;
+  if (e.pointerType === "mouse") e.preventDefault();
+  const at = spot(+s, e.clientX, e.clientY, 26), again = drag && e.timeStamp - drag.t < 450 && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12;
+  if (e.shiftKey && sel?.side === +s && at) { sel.z = at; drag = { side: +s, from: sel.a, moved: true, held: true }; return draw() }
+  drag = { side: +s, from: at ?? spot(+s, e.clientX, e.clientY), hit: !!at, x: e.clientX, y: e.clientY, t: e.timeStamp, n: again ? drag.n + 1 : 1, held: true, touch: e.pointerType !== "mouse" };
+  if (!drag.touch) { sel = null; draw() }
+});
+addEventListener("pointermove", e => {
+  if (!drag?.held || drag.touch || !drag.from || !drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;         // a finger scrolls, a mouse chooses
+  drag.moved = true; drag.at = [e.clientX, e.clientY]; follow(); push();
+});
+function follow() { const at = spot(drag.side, ...drag.at); if (at) { sel = { side: drag.side, a: drag.from, z: at }; draw() } }
+let tick = 0;
+function push(again) {                                                                   // the page moves along when the pointer reaches its edge
+  cancelAnimationFrame(tick); if (!drag?.held || !drag.at) return;
+  const y = drag.at[1], over = y < 56 ? y - 56 : y > innerHeight - 8 ? y - innerHeight + 8 : 0; if (!over) return;
+  if (again) { scrollBy(0, Math.sign(over) * Math.min(26, 5 + Math.abs(over) * .2)); follow() }
+  tick = requestAnimationFrame(push);
+}
+addEventListener("pointerup", e => {
+  if (!drag?.held) return; drag.held = false;
+  if (drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) return;
+  const { from, side: s } = drag, r = drag.hit && around(from.b.live ? tied[from.b.row] : null, s, from.c, drag.n, from.b.el[s]);
+  sel = r ? { side: s, a: { b: from.b, o: r[0] }, z: { b: from.b, o: r[1] } } : null; draw();
+});
+addEventListener("pointercancel", () => { if (drag) drag.held = false });
+document.addEventListener("copy", e => { const t = taken().map(([b, a, z]) => b.el[sel.side].textContent.slice(a, z)).join("\n\n"); if (t) { e.clipboardData.setData("text/plain", t); e.preventDefault() } });
+
+/* ---------- size, place, and the way between page and running text ---------- */
+const STEPS = [1, 1.25, 1.5, 1.8, 2.2, 2.8, 3.6];
+let z = 1, zoom = kept.get(place + "/zoom", 1), mode = kept.get(place + "/mode", innerWidth > 900 ? "pages" : "text");
+function fit() {
+  const at = here(); z = Math.min(((desk.clientWidth - 2) / 2 - 12) / usualWidth, 3) * zoom;
+  desk.style.setProperty("--z", z); desk.style.setProperty("--z0", z); if (at) go(...at); draw();
+}
+/** Where the reader is: the page and how far down it. */
+function here() { const s = sheets.find(s => s.el[0].getBoundingClientRect().bottom > 64); if (!s) return null; const r = s.el[0].getBoundingClientRect(); return [s.n, scrollY < 4 ? -1 : (60 - r.top) / r.height] }
+const go = (n, part = 0) => { const r = sheets[n].el[0].getBoundingClientRect(); part < 0 ? scrollTo(0, 0) : scrollBy(0, r.top - 60 + r.height * part) };
+const pageOf = row => +(rows.slice(0, row + 1).findLast(r => r.classList.contains("pn"))?.dataset.p ?? 0);
+function turn(to) {
+  const page = mode === "pages" ? here()?.[0] ?? 0 : pageOf(top()); mode = to; sel = null; getSelection().removeAllRanges();
+  desk.hidden = to !== "pages"; main.hidden = to === "pages"; kept.set(place + "/mode", to);
+  for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", b.dataset.mode === to);
+  if (to === "pages") { fit(); go(page, page ? 0 : -1); draw() } else { const r = rows.find(r => +r.dataset.p === page); page ? r?.scrollIntoView() : scrollTo(0, 0); paint() }
+  turned();
+}
+const standing = heads.map(h => { const f = blocks.find(b => b.row === h).frames[0]; return [h, f.p + f.box[1] / pages[f.p].h] });          // how far down the book each heading is
+function turned() {
+  const at = mode === "pages" ? here() : null, n = at ? at[0] : pageOf(top());
+  if (document.activeElement !== $("#at")) $("#at").value = n + 1;
+  if (!at) return;
+  kept.set(place + "/page", at);
+  if (heads.length) $("#contents").value = (standing.findLast(([, y]) => y < at[0] + Math.max(0, at[1]) + .06) ?? standing[0])[0];
+}
+let settle; addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(turned, 140) }, { passive: true });
+for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => turn(b.dataset.mode);
+$("#jump").onsubmit = e => { e.preventDefault(); const n = Math.round(+$("#at").value.normalize("NFKC")) - 1; $("#at").blur(); if (pages[n]) mode === "pages" ? go(n) : rows.find(r => +r.dataset.p === n)?.scrollIntoView(); turned() };
+$("#at").onfocus = e => e.target.select(); $("#at").onblur = turned;
+if (heads.length) { const plain = $("#contents").onchange; $("#contents").onchange = e => { if (mode !== "pages") return plain(e); const b = blocks.find(b => b.row === +e.target.value), f = b.frames[0]; go(f.p, Math.max(0, f.box[1] - 14) / pages[f.p].h); e.target.blur() } }
+for (const b of document.querySelectorAll(".size")) { const plain = b.onclick; b.onclick = () => { if (mode !== "pages") return plain(); const i = STEPS.findIndex(s => s >= zoom - .01); zoom = STEPS[Math.max(0, Math.min(STEPS.length - 1, i + +b.dataset.by))]; kept.set(place + "/zoom", zoom); fit() } }
+addEventListener("keydown", e => {
+  if (mode !== "pages" || e.target.closest?.("select,input")) return;
+  if (e.key === "Escape") { sel = null; draw() }
+  if (/^Arrow(Left|Right)$/.test(e.key)) { const [n, part] = here(), to = e.key === "ArrowRight" ? n + 1 : part > .05 ? n : n - 1; if (sheets[to]) { go(to); e.preventDefault() } }
+});
+let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; if (mode === "pages") fit() } });
+const from = kept.get(place + "/page", null);
+turn(mode);
+if (mode === "pages" && from) go(...from);
+sheets.forEach(s => watch.observe(s.el[0]));
+document.fonts.ready.then(() => { settings.length = 0; for (const s of sheets) if (s.open) { s.open = false; open(s) } });
+</script>
+</body>
+</html>
+<!--
+Page for Page reader software
+MIT License
+
+Copyright (c) 2026 the Page for Page authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

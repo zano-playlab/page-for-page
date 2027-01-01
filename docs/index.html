@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Pick a word in either language and its match lights up in the other. Try a short story in eight languages, then make a page from your own book with Claude Code or Codex.">
+<meta property="og:title" content="Page for Page">
+<meta property="og:description" content="Pick a word in either language and its match lights up in the other. A free skill for Claude Code, Codex and more.">
+<meta property="og:image" content="https://zano-playlab.github.io/page-for-page/cover.png">
+<meta property="og:image:alt" content="An English sentence and its Spanish translation side by side. Apagué is selected, and turned and off are lit.">
+<meta property="og:url" content="https://zano-playlab.github.io/page-for-page/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@zano_playlab">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Page for Page · Read a book in two languages at once</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/literata-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<div class="book">
+<header class="spread">
+  <a class="name" href="./" translate="no"><img src="mark.svg" width="42" height="42" alt=""><span><mark>Page</mark> for <mark>Page</mark></span></a>
+  <nav>
+    <select id="ui" aria-label="Language of this page">
+      <option value="en">English</option><option value="zh">简体中文</option><option value="zh-tw">繁體中文</option><option value="ja">日本語</option><option value="ko">한국어</option>
+      <option value="es">Español</option><option value="pt-br">Português</option><option value="fr">Français</option><option value="de">Deutsch</option>
+    </select>
+    <a id="star" href="https://github.com/zano-playlab/page-for-page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.2 3.1 6.34 7 1.02-5.05 4.93 1.2 6.96-6.25-3.29-6.25 3.29 1.2-6.96L1.9 9.56l7-1.02Z"/></svg>GitHub</a>
+  </nav>
+</header>
+<main>
+  <h1 class="spread"><span id="first">Pick a <mark>word</mark>.</span> <span id="second">Its <mark>match</mark> lights up.</span></h1>
+  <div class="spread lead">
+    <p id="tag">Page for Page turns a book, an article or a PDF into a web page with both languages side by side.</p>
+    <p id="hint">Click or tap any word below, on either side.</p>
+  </div>
+  <section class="reader" aria-labelledby="first second">
+    <div class="spread heads"><span lang="en">English</span>
+      <select id="pair" aria-label="Translation">
+        <option value="es">Español</option><option value="ja">日本語</option><option value="zh">简体中文</option><option value="zh-tw">繁體中文</option>
+        <option value="ko">한국어</option><option value="pt-br">Português</option><option value="fr">Français</option><option value="de">Deutsch</option>
+      </select></div>
+    <iframe title="After Dark, English and Spanish" id="book" src="about:blank"></iframe>
+    <noscript><p><a href="read/after-dark-es.html">English and Spanish</a> · <a href="read/after-dark-zh.html">中英对照</a> · <a href="read/after-dark-ja.html">英日対訳</a></p></noscript>
+    <div class="spread under"><p id="more">Double-click for the sentence. Drag for a passage.</p>
+      <p><a id="pdf" href="read/after-dark-es-pdf.html">The same story from a PDF</a> <a id="save" href="read/after-dark-es.html" download>Save this page</a></p></div>
+  </section>
+  <section class="spread" id="install">
+    <div>
+      <h2 id="make">Make one from your own book</h2>
+      <ol>
+        <li><p id="step1">Install the skill in your project with Node.js 22.20+.</p>
+          <div class="line"><code id="add">npx skills add zano-playlab/page-for-page <span>--skill page-for-page</span></code><button type="button" data-copy="add" aria-live="polite">Copy</button></div></li>
+        <li><p id="step2">Start a new session, attach the book and name a language.</p>
+          <div class="line"><code id="ask">/page-for-page Spanish</code><button type="button" data-copy="ask" aria-live="polite">Copy</button></div>
+          <p class="note" id="codex">In Codex, type $ instead of /. Your agent does the translating, so try one chapter first.</p></li>
+      </ol>
+      <p class="links"><a id="guide" href="https://github.com/zano-playlab/page-for-page#install">Other ways to install</a> <a id="zip" href="https://github.com/zano-playlab/page-for-page/releases/latest/download/page-for-page.zip">Download the ZIP</a></p>
+    </div>
+    <figure>
+      <video controls playsinline preload="none" width="1280" height="720" poster="media/film.jpg" src="media/page-for-page.mp4" aria-labelledby="film"></video>
+      <figcaption id="film">The film. 48 seconds, with sound.</figcaption>
+    </figure>
+  </section>
+</main>
+<footer class="spread"><p id="privacy">This demo runs in your browser. When you make your own page, the AI you use reads the file.</p>
+  <p><a id="license" href="https://github.com/zano-playlab/page-for-page/blob/main/LICENSE">Code: MIT</a>
+    <a href="https://x.com/zano_playlab" translate="no">@zano_playlab</a>
+    <a id="media" href="https://github.com/zano-playlab/page-for-page/blob/main/THIRD_PARTY_NOTICES.md">Film and poster: not MIT</a></p></footer>
+</div>
+</body>
+</html>

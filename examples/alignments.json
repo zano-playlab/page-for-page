@@ -1,0 +1,66 @@
+{
+  "ja": [
+    "[日が暮れて|After Dark]",
+    "[明かり|lights]を[消した|turned & off]。",
+    "[僕の|My][影|shadow]は[残った|stayed]。",
+    "[僕|I]が[手を振った|waved]。",
+    "[影|It][も|back][手を振った|waved]。",
+    "[今度は|Then][影|it]が[明かり|lights]を[つけた|turned & on]。"
+  ],
+  "zh": [
+    "[天黑以后|After Dark]",
+    "[我|I]把[灯|lights][关了|turned & off]。",
+    "[我的|My][影子|shadow][还在|stayed]。",
+    "[我|I][挥了挥手|waved]。",
+    "[影子|It][也|back][挥了挥手|waved]。",
+    "[然后|Then]，[它|it]把[灯|lights][打开了|turned & on]。"
+  ],
+  "zh-tw": [
+    "[天黑以後|After Dark]",
+    "[我|I]把[燈|lights][關了|turned & off]。",
+    "[我的|My][影子|shadow][還在|stayed]。",
+    "[我|I][揮了揮手|waved]。",
+    "[影子|It][也|back][揮了揮手|waved]。",
+    "[接著|Then]，[它|it]把[燈|lights][打開了|turned & on]。"
+  ],
+  "es": [
+    "[Al anochecer|After Dark]",
+    "[Apagué|turned & off] las [luces|lights].",
+    "[Mi|My] [sombra|shadow] [se quedó|stayed].",
+    "[Saludé con la mano|I & waved].",
+    "[Me devolvió el saludo|waved back].",
+    "[Entonces|Then] [encendió|turned & on] las [luces|lights]."
+  ],
+  "pt-br": [
+    "[Ao anoitecer|After Dark]",
+    "[Apaguei|turned & off] as [luzes|lights].",
+    "[Minha|My] [sombra|shadow] [ficou|stayed].",
+    "[Acenei|waved].",
+    "[Ela|It] [acenou|waved] [de volta|back].",
+    "[Então|Then] [ela|it] [acendeu|turned & on] as [luzes|lights]."
+  ],
+  "ko": [
+    "[해가 진 뒤|After Dark]",
+    "[불|lights]을 [껐다|turned & off].",
+    "[내|My] [그림자|shadow]는 [그대로였다|stayed].",
+    "[내|I]가 [손을 흔들었다|waved].",
+    "[그림자|It][도|back] [손을 흔들었다|waved].",
+    "[그러더니|Then] [그림자|it]가 [불|lights]을 [켰다|turned & on]."
+  ],
+  "fr": [
+    "[À la nuit tombée|After Dark]",
+    "[J’|I]ai [éteint|turned & off] la [lumière|lights].",
+    "[Mon|My] [ombre|shadow] [est restée|stayed].",
+    "[Je|I] lui ai [fait signe de la main|waved].",
+    "[Elle|It] m’a [rendu mon salut|waved back].",
+    "[Puis|Then] [elle|it] a [allumé|turned & on] la [lumière|lights]."
+  ],
+  "de": [
+    "[Nach Einbruch der Dunkelheit|After Dark]",
+    "[Ich|I] [schaltete|turned & off] das [Licht|lights] [aus|turned & off].",
+    "[Mein|My] [Schatten|shadow] [blieb|stayed].",
+    "[Ich|I] [winkte|waved].",
+    "[Er|It] [winkte|waved] [zurück|back].",
+    "[Dann|Then] [schaltete|turned & on] [er|it] das [Licht|lights] [ein|turned & on]."
+  ]
+}

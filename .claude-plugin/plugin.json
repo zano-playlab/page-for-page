@@ -1,0 +1,20 @@
+{
+  "name": "page-for-page",
+  "version": "1.0.0",
+  "description": "Read a book, paper or web page next to its translation. Pick a word on either side and its match lights up on the other.",
+  "author": {
+    "name": "Zano Playlab"
+  },
+  "license": "MIT",
+  "keywords": [
+    "translation",
+    "bilingual",
+    "parallel-text",
+    "language-learning",
+    "epub",
+    "pdf",
+    "reading"
+  ],
+  "homepage": "https://zano-playlab.github.io/page-for-page/?lang=en",
+  "repository": "https://github.com/zano-playlab/page-for-page"
+}

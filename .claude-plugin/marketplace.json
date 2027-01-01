@@ -1,0 +1,12 @@
+{
+  "name": "page-for-page",
+  "description": "Read a book, paper or web page next to its translation.",
+  "owner": { "name": "Zano Playlab" },
+  "plugins": [
+    {
+      "name": "page-for-page",
+      "source": "./",
+      "description": "Read a book, paper or web page next to its translation. Pick a word on either side and its match lights up on the other."
+    }
+  ]
+}
